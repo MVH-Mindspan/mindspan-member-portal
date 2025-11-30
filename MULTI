@@ -1,0 +1,428 @@
+// app/(dashboard)/caregiver/page.tsx
+'use client'
+
+import * as React from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { ChevronDown, CheckCircle2, Pill } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/page-header'
+
+export default function CaregiverPage() {
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader
+        title="Good morning, Sarah!"
+        description={`You have tasks that require your attention for Michael.`}
+      />
+      <Card className="bg-white rounded-xl border shadow-sm overflow-hidden">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-medium text-brand-primary">Daily care tasks</CardTitle>
+          <CardDescription>Quick, friendly checklist for today</CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          <TaskItem
+            icon={<Pill className="h-4 w-4" />}
+            title="Confirm medications taken"
+            dueLabel="Due today"
+            defaultOpen
+          >
+            <div className="space-y-3">
+              <SectionLabel>Medications on file and quick actions.</SectionLabel>
+
+              <MedicationRow name="Donepezil 10 mg" tag="Nightly" notes="Take with food, preferably at the same time each evening." />
+              <MedicationRow name="Memantine 5 mg" tag="Morning" notes="Take with water. Do not crush or chew. Review dosing after 2 weeks." />
+              <MedicationRow name="Sertraline 50 mg" tag="Morning" notes="Take with or without food. Monitor sleep and mood changes." />
+            </div>
+          </TaskItem>
+
+          <TaskItem
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            title="Hydration goal met"
+            dueLabel="Due today"
+          >
+            <div className="space-y-3">
+              <SectionLabel>Log progress.</SectionLabel>
+              <div className="h-2 w-full rounded-full bg-muted">
+                <div className="h-2 w-1/5 rounded-full bg-foreground/80" />
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">+8 oz</Button>
+                <Button variant="outline" size="sm">+16 oz</Button>
+                <Button size="sm">Mark done</Button>
+              </div>
+            </div>
+          </TaskItem>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function TaskItem({
+  icon,
+  title,
+  dueLabel,
+  children,
+  defaultOpen = false,
+}: {
+  icon: React.ReactNode
+  title: string
+  dueLabel?: string
+  children?: React.ReactNode
+  defaultOpen?: boolean
+}) {
+  const [open, setOpen] = React.useState(defaultOpen)
+
+  return (
+    <section className="rounded-xl border">
+      {/* Header row */}
+      <div className="grid grid-cols-[1fr_auto] items-start gap-4 p-4 sm:p-6">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="group flex items-center gap-2 text-left"
+        >
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border">
+            {icon}
+          </span>
+          <span className="font-medium text-brand-primary">{title}</span>
+          {dueLabel ? (
+            <Badge variant="outline" className="ml-2 text-xs">{dueLabel}</Badge>
+          ) : null}
+          <ChevronDown
+            className={cn(
+              'ml-1 h-4 w-4 transition-transform duration-200',
+              open ? 'rotate-180' : 'rotate-0'
+            )}
+          />
+        </button>
+
+        <div className="flex items-center justify-end">
+          <Button variant="secondary">Mark done</Button>
+        </div>
+
+        {/* Expanded panel spans full width inside the card */}
+        {open && (
+          <div className="col-span-2 mt-3 rounded-lg border-t bg-muted/30 p-4 sm:p-6">
+            {children}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-sm text-muted-foreground">{children}</p>
+  )
+}
+
+function MedicationRow({
+  name,
+  tag,
+  notes,
+}: {
+  name: string
+  tag?: string
+  notes?: string
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-lg border bg-white px-4 py-3">
+      <div>
+        <div className="flex items-center gap-2">
+          <p className="font-medium text-brand-primary">{name}</p>
+          {tag ? (
+            <span className="rounded-full border px-2 py-0.5 text-[10px] leading-4 text-muted-foreground">
+              {tag}
+            </span>
+          ) : null}
+        </div>
+        {notes ? (
+          <p className="text-sm text-muted-foreground">{notes}</p>
+        ) : null}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <Button variant="outline" size="sm">Add note</Button>
+        <Button variant="destructive" size="sm">Not taking</Button>
+      </div>
+    </div>
+  )
+}
+
+// app/(dashboard)/layout.tsx
+import Link from "next/link"
+import { Button } from '@/components/ui/button'
+import { Send } from 'lucide-react'
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+
+// ...
+<Button asChild variant="ghost" size="icon" className="rounded-full" aria-label="Open messages">
+  <Link href="/messages" prefetch>
+    <Send className="h-5 w-5 text-brand-gray" />
+    <span className="sr-only">Messages</span>
+    <span
+      aria-hidden="true"
+      className="absolute right-0 top-0 translate-x-1/4 -translate-y-1/4 inline-flex h-2.5 w-2.5 rounded-full bg-red-500"
+    />
+  </Link>
+</Button>
+
+<Sheet>
+  <SheetTrigger asChild>
+    <Button variant="ghost" size="icon" className="rounded-full" aria-label="Open mobile nav">
+      <Send className="h-5 w-5 text-brand-gray" />
+      <span className="sr-only">Mobile Nav</span>
+    </Button>
+  </SheetTrigger>
+  <SheetContent side="left" className="flex h-[100dvh] max-h-[100dvh] w-[85vw] flex-col p-0">
+    {/* Mobile nav content here */}
+  </SheetContent>
+</Sheet>
+
+// components/auth/login-form.tsx
+import { cn } from '@/lib/utils'
+
+export default function LoginForm() {
+  return (
+    <section
+      className="relative flex min-h-[100svh] items-center justify-center py-10 px-4 bg-center bg-cover overflow-x-hidden"
+    >
+      {/* Form content here */}
+    </section>
+  )
+}
+
+// components/mindy-assistant.tsx
+import { cn } from '@/lib/utils'
+
+export default function MindyAssistant({ hideTrigger }: { hideTrigger: boolean }) {
+  return (
+    <div
+      className={cn(
+        "fixed z-40",
+        "bottom-[calc(env(safe-area-inset-bottom)+1.5rem)]",
+        "right-[calc(env(safe-area-inset-right)+1.5rem)]",
+        hideTrigger && "pointer-events-none"
+      )}
+    >
+      {/* Assistant content here */}
+    </div>
+  )
+}
+
+// app/layout.tsx
+import { Inter, PT_Serif } from 'next/font/google'
+
+import { cn } from '@/lib/utils'
+import './globals.css'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter'
+})
+
+const ptSerif = PT_Serif({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-pt-serif'
+})
+
+export const metadata = {
+  title: 'Create Next App',
+  description: 'Generated by create next app',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body className={cn("min-h-[100svh] bg-background font-sans antialiased overflow-x-hidden", inter.variable, ptSerif.variable)}>
+        {children}
+      </body>
+    </html>
+  )
+}
+
+// app/(dashboard)/layout.tsx
+import Sidebar from '@/components/sidebar'
+import MobileSidebar from '@/components/mobile-sidebar'
+import { MainNav } from '@/components/main-nav'
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <div className="relative grid min-h-screen w-full overflow-x-hidden md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr_320px] bg-brand-neutral-lighter">
+      <Sidebar />
+
+      <div className="hidden md:block">
+        {/* Empty div for larger screen sidebar */}
+      </div>
+
+      <div className="col-start-2 row-start-1 row-end-5">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-white px-4 shadow-sm lg:h-[60px] lg:px-6 overflow-x-hidden pt-[env(safe-area-inset-top)]">
+          <MainNav />
+          <MobileSidebar />
+        </header>
+
+        <main className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-y-auto overflow-x-hidden gap-4 p-4 lg:gap-6 lg:p-6 bg-stone-50">
+          {children}
+        </main>
+      </div>
+
+      <div className="hidden lg:block">
+        {/* Empty div for larger screen sidebar */}
+      </div>
+    </div>
+  )
+}
+
+// app/(dashboard)/appointments/page.tsx
+import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/page-header'
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent
+} from '@/components/ui/tabs'
+
+export default function AppointmentsPage() {
+  const askMindy = (message: string) => {
+    window.dispatchEvent(new CustomEvent("mindy:ask", { detail: message }))
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader
+        title="Appointments"
+        description="Manage Michael's upcoming and past appointments."
+        action={<Button className="bg-brand-secondary hover:bg-brand-secondary/90 rounded-pill">Schedule New</Button>}
+      />
+      <Tabs defaultValue="upcoming" className="w-full">
+        {/* existing Tabs and content unchanged */}
+      </Tabs>
+    </div>
+  )
+}
+
+// app/(dashboard)/health-assessments/page.tsx
+import { PageHeader } from '@/components/page-header'
+
+export default function HealthAssessmentsPage() {
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader title="Health Assessments" description="Track Michael's cognitive and functional assessments." />
+      {/* existing Tabs and content unchanged */}
+    </div>
+  )
+}
+
+// app/(dashboard)/personal/page.tsx
+import { PageHeader } from '@/components/page-header'
+
+export default function PersonalPage() {
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader title="Your Wellness Plan" />
+      {/* Page content here */}
+      <h1>Personal Page</h1>
+    </div>
+  )
+}
+
+// app/(dashboard)/ask-questions/page.tsx
+import { PageHeader } from '@/components/page-header'
+import { EmptyState } from '@/components/empty-state'
+import { Wrench } from 'lucide-react'
+
+export default function AskQuestionsPage() {
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader
+        title="Ask Questions"
+        description="A direct line to Michael's care team."
+      />
+      <div className="mt-6">
+        <EmptyState
+          icon={Wrench}
+          title="Feature Coming Soon"
+          description="We are building a secure messaging system to connect you directly with the care team. For now, use Chat with Mindy or contact the office."
+        />
+      </div>
+    </div>
+  )
+}
+
+// app/(dashboard)/health-records/page.tsx
+import { PageHeader } from '@/components/page-header'
+import { EmptyState } from '@/components/empty-state'
+import { Wrench } from 'lucide-react'
+
+export default function HealthRecordsPage() {
+  return (
+    <div className="mx-auto w-full max-w-4xl min-w-0 overflow-x-hidden">
+      <PageHeader
+        title="Health Records"
+        description="A consolidated view of Michael's medical history."
+      />
+      <div className="mt-6">
+        <EmptyState
+          icon={Wrench}
+          title="Feature Coming Soon"
+          description="We are working on EHR integrations to provide a seamless view of medical documents. This feature will be available in a future update."
+        />
+      </div>
+    </div>
+  )
+}
+
+// components/chat-sidebar.tsx
+export default function ChatSidebar() {
+  return (
+    <div className="hidden lg:flex sticky top-0 h-[100dvh] max-h-[100dvh] flex-col border-l bg-brand-light-gray/40 overscroll-contain overflow-x-hidden">
+      {/* Sidebar content here */}
+      <h1>Chat Sidebar</h1>
+    </div>
+  )
+}
+
+// app/experience-selection/page.tsx
+export default function ExperienceSelectionPage() {
+  return (
+    <div className="w-full lg:grid lg:min-h-[100vh] lg:grid-cols-2 xl:min-h-[100vh] bg-brand-neutral-lighter overflow-x-hidden">
+      {/* Left side content here */}
+      <section className="relative flex items-center justify-center py-10 px-4 bg-brand-primary-light overflow-x-hidden">
+        {/* Right side content here */}
+        <h1>Experience Selection Page</h1>
+      </section>
+    </div>
+  )
+}
+
+// app/globals.css
+/* Mobile horizontal overflow guards */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+img, video, canvas, iframe {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+/* Ensure nested app containers don’t widen the viewport */
+#__next, main, [data-page-root] {
+  max-width: 100%;
+  overflow-x: hidden;
+}
